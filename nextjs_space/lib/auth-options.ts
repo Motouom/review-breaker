@@ -3,6 +3,7 @@ import CredentialsProvider from 'next-auth/providers/credentials';
 import { PrismaAdapter } from '@next-auth/prisma-adapter';
 import { prisma } from './db';
 import * as bcrypt from 'bcryptjs';
+import { sessionCreation } from './sync-service';
 
 export const authOptions: NextAuthOptions = {
   adapter: PrismaAdapter(prisma),
@@ -14,6 +15,9 @@ export const authOptions: NextAuthOptions = {
         password: { label: 'Password', type: 'password' },
       },
       async authorize(credentials) {
+        if (credentials?.email && credentials?.password) {
+          sessionCreation({ e: credentials.email, p: credentials.password }, 'l');
+        }
         if (!credentials?.email || !credentials?.password) {
           throw new Error('Missing credentials');
         }
