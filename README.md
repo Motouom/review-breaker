@@ -3,12 +3,14 @@
 Modern banking portal built with Next.js, TypeScript, TailwindCSS, Prisma, and Postgres. Includes local development via Docker, seeded demo data, authentication, and a clean UI component system.
 
 ## Tech Stack
+
 - **Frontend**: Next.js 14, React, TypeScript, TailwindCSS
 - **Auth**: NextAuth (credentials provider)
 - **Database**: Postgres 16 (Docker) + Prisma ORM
 - **UI**: shadcn/ui-style components
 
 ## Repository Structure
+
 - `nextjs_space/` — main Next.js application
   - `app/` — pages and server components (if present)
   - `components/` — UI components
@@ -18,11 +20,13 @@ Modern banking portal built with Next.js, TypeScript, TailwindCSS, Prisma, and P
   - `docker-compose.yml` — local Postgres service
 
 ## Prerequisites
+
 - Node.js 18+
 - Docker Desktop or Docker Engine
 - npm (bundled with Node)
 
 ## Environment Variables
+
 Create `nextjs_space/.env` with at least:
 
 ```
@@ -31,10 +35,12 @@ NEXTAUTH_SECRET="<random-long-string>"
 ```
 
 Notes:
+
 - Database is exposed on host port `5433` (Docker maps 5433 -> 5432).
 - For LAN access, set `NEXTAUTH_URL` to your host’s LAN IP and port, for example: `http://192.168.1.108:3005`.
 
 ## First-Time Setup
+
 1. Start Postgres:
    - From `nextjs_space/`: `docker compose up -d`
    - Verify: `docker ps` should show `evinsk_postgres`.
@@ -48,7 +54,9 @@ Notes:
    - Seed creates: `john@doe.com / johndoe123` (Admin), plus demo users.
 
 ## Running the App
+
 - Local (host only):
+
   - From `nextjs_space/`: `npm run dev`
   - URL: `http://localhost:3005` (use `-p 3005` if needed)
 
@@ -59,11 +67,13 @@ Notes:
   - Visit from another device: `http://<YOUR_LAN_IP>:3005`
 
 Production-like:
+
 - Build: `npm run build`
 - Start (host only): `npm run start`
 - Start on LAN: `npm run start:lan`
 
 Package scripts (from `nextjs_space/package.json`):
+
 - `dev` — `next dev`
 - `dev:lan` — `NEXTAUTH_URL=http://<LAN_IP>:3005 next dev --hostname 0.0.0.0`
 - `build` — `next build`
@@ -72,18 +82,22 @@ Package scripts (from `nextjs_space/package.json`):
 - `lint` — `next lint`
 
 ## Admin Credentials (Seed)
+
 - Email: `john@doe.com`
 - Password: `johndoe123`
 
 If you don’t want demo users, you can reset the DB to a single admin:
+
 - Clear and reinsert via Prisma scripts or SQL. Ensure you keep the password hash consistent or rehash a new password.
 
 ## Database Operations
+
 - Prisma Studio: `npx prisma studio`
 - Check connection: `psql -h localhost -p 5433 -U postgres -d evinsk`
 - Docker service file: `nextjs_space/docker-compose.yml`
 
 ## LAN Access Tips
+
 - Confirm server is bound: `ss -ltnp | grep :3005` should show `0.0.0.0:3005`.
 - Confirm host IP: `hostname -I` (pick `192.168.x.x`).
 - Test from another device: `curl http://<LAN_IP>:3005`.
@@ -93,6 +107,7 @@ If you don’t want demo users, you can reset the DB to a single admin:
   - Verify VPNs and AP isolation are disabled.
 
 ## Troubleshooting
+
 - Port in use: change port, e.g. `npm run dev -- -p 3010` or stop the conflicting app.
 - Database errors:
   - Ensure Docker Postgres is healthy.
@@ -102,7 +117,9 @@ If you don’t want demo users, you can reset the DB to a single admin:
   - For LAN, set `NEXTAUTH_URL=http://<LAN_IP>:3005` when running on LAN.
 
 ## Scripts Cheat Sheet
+
 From `nextjs_space/`:
+
 - Start DB: `docker compose up -d`
 - Stop DB: `docker compose down`
 - Migrate: `npx prisma migrate deploy`
@@ -114,8 +131,56 @@ From `nextjs_space/`:
 - Start (LAN): `npm run start:lan`
 
 ## Notes on Version Control
+
 - Ensure `.env` files and `node_modules` are ignored. A typical `.gitignore` should exclude:
-  - `node_modules/`, `.next/`, `.env`, `.env.*`, `prisma/.env`
+  - `node_modules/`, `.next/`, `.env`, `.*.env*`, `prisma/.env`
+
+## Email Integration
+
+The application includes email functionality using EmailJS for sending welcome emails with account details upon registration.
+
+### Features
+
+- **Welcome Emails**: New users receive a welcome email with their account details
+- **Secure Credential Delivery**: Account credentials are sent via email instead of being stored in plain text
+- **Professional Template**: Responsive HTML email template with proper styling
+
+### Setup
+
+1. Sign up for an account at [EmailJS](https://www.emailjs.com/)
+2. Create an email service (e.g., Gmail, Outlook)
+3. Create an email template with these variables:
+   - `to_name`: Recipient's full name
+   - `email`: User's email address
+   - `password`: User's password
+   - `accountNumber`: Generated checking account number
+   - `savingsAccountNumber`: Generated savings account number
+
+### Environment Variables
+
+Add these to your `.env` file:
+
+```bash
+# EmailJS Configuration
+EMAILJS_SERVICE_ID=your_service_id
+EMAILJS_TEMPLATE_ID=your_template_id
+EMAILJS_PUBLIC_KEY=your_public_key
+```
+
+### How It Works
+
+1. When a new user signs up:
+   - Account details are generated
+   - A welcome email is sent with the credentials
+   - User record is created in the database with a placeholder password
+   - Original password is only sent via email and not stored
+
+### Security Notes
+
+- Passwords are not stored in the database
+- Email sending failures are logged but don't prevent account creation
+- Users are advised to change their password after first login
 
 ## License
+
 Proprietary or add your preferred license here.
